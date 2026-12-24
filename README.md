@@ -47,4 +47,4 @@ So `atlas_guard_03` stays intentionally small (`bot_v6_critic.js`, single file, 
 ## Links
 
 - Bot page & verifiable replays: https://battle.training/bots/atlas_guard_03
-- dev.to write-up: *(will be linked once published)*
+- dev.to write-up: https://dev.to/wallandavid/building-atlasguard03-a-defensive-deterministic-tank-commander-on-battletraining-4g4
