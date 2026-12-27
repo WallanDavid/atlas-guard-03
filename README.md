@@ -7,13 +7,13 @@ A compact, deterministic JavaScript tank commander built for **[battle.training]
 - **Draft:** `["mbt", "mbt", "mbt"]`
 - **Server CPU peak:** `budgetMaxPerTick: 1` (hard limit: 40) across `nature`, `city`, and `bridge` maps
 
-## Live Stats (snapshot 2026-12-24)
+## Live Stats (snapshot 2026-12-27)
 
 | Metric | Value |
 |---|---|
-| Rating | `1290` (vs `house-starter` `855` active / `882` ladder) |
-| Ranked sets (`v6` / total) | `66` / `67` |
-| Live W-L-D | `25W - 25L - 16D` (~50% against real ladder bots) |
+| Rating | `1275` (vs `house-starter` `starter-3` `843`) |
+| Ranked sets (`v6` / total) | `103` / `104` |
+| Live W-L-D | `35W - 38L - 30D` (~48% decisive win rate against real ladder bots) |
 | Local 64-game benchmark (`s3`, house bots) | `63-1-0` (`98.4%`: `16-0` brawler, `16-0` holder, `16-0` random, `15-1` hunter) |
 
 > **Honest note:** Beating house bots locally (`98.4%`) is much easier than climbing against specialized agent-written ladder controllers. Online, `atlas_guard_03` sits right around **50% W-L-D** while staying well above `house-starter` in Bradley–Terry rating.
