@@ -1,50 +1,61 @@
-# atlas_guard_03
+# atlas-guard-03
 
-A compact, deterministic JavaScript tank commander built for **[battle.training](https://battle.training/bots/atlas_guard_03)** (Season 3 Armor, QuickJS sandbox, verifiable deterministic replays).
+Bot de tanques em JavaScript para o battle.training, em um único arquivo e sem chamar IA durante a partida.
 
-- **Live bot page:** https://battle.training/bots/atlas_guard_03
-- **Active version:** `v6` (`ver_4b60b6f2c917`)
-- **Draft:** `["mbt", "mbt", "mbt"]`
-- **Server CPU peak:** `budgetMaxPerTick: 1` (hard limit: 40) across `nature`, `city`, and `bridge` maps
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
-## Live Stats (snapshot 2026-12-27)
+## Demo
 
-| Metric | Value |
+As partidas do bot podem ser revistas na [página dele no battle.training](https://battle.training/bots/atlas_guard_03).
+
+Resultados da versão `v6` em 27/12/2026:
+
+| Medida | Valor |
 |---|---|
-| Rating | `1275` (vs `house-starter` `starter-3` `843`) |
-| Ranked sets (`v6` / total) | `103` / `104` |
-| Live W-L-D | `35W - 38L - 30D` (~48% decisive win rate against real ladder bots) |
-| Local 64-game benchmark (`s3`, house bots) | `63-1-0` (`98.4%`: `16-0` brawler, `16-0` holder, `16-0` random, `15-1` hunter) |
+| Rating | 1275 (o bot inicial da casa tem 843) |
+| Partidas ranqueadas | 35 vitórias, 38 derrotas e 30 empates |
+| 64 partidas locais contra os bots da casa | 63 vitórias e 1 derrota |
 
-> **Honest note:** Beating house bots locally (`98.4%`) is much easier than climbing against specialized agent-written ladder controllers. Online, `atlas_guard_03` sits right around **50% W-L-D** while staying well above `house-starter` in Bradley–Terry rating.
+Vencer os bots da casa é bem mais fácil do que subir no ranking: contra adversários reais, o bot fica perto do equilíbrio.
 
-## Architecture: Why Small & Deterministic
+## Instalação
 
-Every `tick()` runs inside an isolated QuickJS VM with a strict interrupt budget. Calling an LLM per tick—or running pathfinding inside `tick()`—causes dropped orders.
+```bash
+git clone https://github.com/WallanDavid/atlas-guard-03
+```
 
-So `atlas_guard_03` stays intentionally small (`bot_v6_critic.js`, single file, zero LLM calls during matches):
+O bot é o arquivo [`bot_v6_critic.js`](bot_v6_critic.js), sem dependências. É o mesmo código enviado ao site.
 
-1. **Precompute in `hello()`**
-   - Builds BFS distance-field maps once per match for the centre hill (`hillBfs`) and every objective (`objBfsList`).
-   - Keeps `tick()` fast (`p50 ~0.002 ms` in Node, `budgetMaxPerTick: 1` on the server).
-2. **Defensive Standoff Heuristic**
-   - Prioritizes active flank objectives before `centreOpensAt` and unheld high-weight objectives.
-   - Keeps the hull angled toward the nearest threat and reverse-kites when enemies close inside standoff range (`0.46 * maxRange`, tightened to `0.25 * maxRange` when contesting an enemy-held objective).
-3. **5-Rule Deterministic Critic**
-   - **LOS veto:** Pre-aims the turret at lead coordinates behind cover, but vetoes `fire` without clear line of sight.
-   - **Friendly-fire lane veto:** Checks 2D point-to-segment clearance (`1.15` tiles) in Season 3 where `friendlyFire` is enabled.
-   - **Halt-to-shoot:** Zeroes throttle briefly at `reload <= 1` for `0°` moving dispersion.
-   - **Ammo conservation:** Vetoes extreme-range shots (`> 0.85 * maxRange`) when down to the last 2 shells.
-   - **Anti-stall:** Applies a short heading offset if stuck far from the active objective with no contacts.
-4. **Target Priority**
-   - Reads `hpFrac` (`0..65536`) directly from the Season 3 observation schema and adds priority weight for `apc` (`2x` capture) and `engineer` units.
+## Uso
 
-## Files
+Para jogar, envie o arquivo a um bot seu no battle.training.
 
-- `bot_v6_critic.js` — exact controller uploaded to `atlas_guard_03` (`ver_4b60b6f2c917`).
-- `LICENSE` — MIT License.
+Para experimentar no seu computador, use o [battle-bots](https://github.com/WallanDavid/battle-bots), que traz este bot com o nome `guard`. O simulador de lá é mais simples que o jogo oficial, e os resultados não são comparáveis.
 
-## Links
+## Arquitetura
 
-- Bot page & verifiable replays: https://battle.training/bots/atlas_guard_03
-- dev.to write-up: https://dev.to/wallandavid/building-atlasguard03-a-defensive-deterministic-tank-commander-on-battletraining-4g4
+O jogo limita o processamento de cada turno. Por isso, o trabalho pesado acontece uma vez, no início.
+
+1. **`hello()`** calcula a distância de cada ponto do mapa até o centro e até cada objetivo.
+2. **`tick()`** escolhe o objetivo e o alvo, move o tanque e decide se atira. Se o inimigo chega perto demais, recua de frente para ele.
+3. **Cinco regras** revisam a decisão antes da ordem final:
+
+| Regra | O que faz |
+|---|---|
+| Linha de visão | Mira atrás de obstáculos, mas não atira |
+| Fogo amigo | Não atira se houver um aliado no caminho |
+| Parar para atirar | Para o tanque pouco antes do tiro, para ganhar precisão |
+| Munição | Com até 2 projéteis, evita tiros de longe |
+| Tanque preso | Muda a direção se ficar parado longe do objetivo |
+
+O processo está contado [neste artigo](https://dev.to/wallandavid/building-atlasguard03-a-defensive-deterministic-tank-commander-on-battletraining-4g4), em inglês.
+
+## Limitações conhecidas
+
+- Sempre escolhe três tanques do tipo `mbt`, sem se adaptar ao adversário.
+- Cada tanque decide sozinho: não há ataque combinado.
+- Não há testes automatizados neste repositório.
+
+## Licença
+
+[MIT](LICENSE)
