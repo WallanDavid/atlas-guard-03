@@ -3,6 +3,7 @@
 Bot de tanques em JavaScript para o battle.training, em um único arquivo e sem chamar IA durante a partida.
 
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![Espelho](https://github.com/WallanDavid/atlas-guard-03/actions/workflows/mirror.yml/badge.svg)](https://gitlab.com/WallanDavid/atlas-guard-03)
 
 ## Demo
 
